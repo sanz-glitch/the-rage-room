@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Rage Room</title>
+<meta name="claude:search" content="A 3D browser game where you smash plates, a printer, a slow wifi router and more in a dark burgundy room under one swinging lamp. Pick or write what made you angry, hold to build up rage, throw, hit, tear and shoot things, let it all out, sweep up, and get a result card. Also known as a smash room or stress relief game.">
+<meta name="description" content="Pick what made you angry, then smash everything in the room. Nothing you paid for gets broken. Free, in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12020a">
+<meta property="og:title" content="The Rage Room">
+<meta property="og:description" content="Smash everything. Nothing you paid for gets broken.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanz-glitch.github.io/the-rage-room/">
+<meta property="og:image" content="https://sanz-glitch.github.io/the-rage-room/art/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="art/icon.png">
+<link rel="preload" href="fonts/paint.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="art/note.webp" as="image">
+<link rel="preload" href="art/note-white.webp" as="image">
+</head>
+<body data-stage="load">
+<canvas id="room" role="img" aria-label="A dark burgundy room with a shelf and a workbench under one swinging lamp" tabindex="-1"></canvas>
+
+<section class="start" id="start" aria-labelledby="title">
+  <h1 id="title">The Rage Room</h1>
+  <p class="best" id="best" hidden></p>
+  <p class="ask" id="ask">What made you angry today?</p>
+  <div class="buckets" id="buckets" role="tablist" aria-label="Kinds of anger"></div>
+  <ul class="notes" id="notes" role="tabpanel"></ul>
+</section>
+
+<header class="hud" id="hud" hidden>
+  <p class="why" id="why"></p>
+  <div class="sat"><strong id="levelNow">Level 1</strong><i role="img" aria-label="Rage meter"><b id="satBar"></b></i><em>Rage meter</em><span id="satText">0 points</span><em id="bestNow"></em></div>
+</header>
+<button class="quit" id="quit" type="button" hidden>I’m done</button>
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn the sound off">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+</button>
+
+<div class="aim" id="aim" aria-hidden="true"><svg viewBox="-60 -60 120 120"><circle class="track" r="40"/><circle class="fill" r="40" pathLength="100"/><g class="ticks"><path d="M0-34V-19"/><path d="M0 34V19"/><path d="M-34 0H-19"/><path d="M34 0H19"/></g><circle class="dot" r="2.6"/><path class="cross" d="M-13-13-6-6M13-13 6-6M-13 13-6 6M13 13 6 6"/></svg><span id="ammo"></span></div>
+<div class="hands" id="hands" aria-hidden="true"></div>
+<div class="dial" id="dial" aria-hidden="true"><svg viewBox="0 0 200 128"><path class="z1" d="M22 112A78 78 0 0 1 45 57"/><path class="z2" d="M48 54A78 78 0 0 1 107 34"/><path class="z3" d="M111 35A78 78 0 0 1 167 73"/><path class="z4" d="M169 77A78 78 0 0 1 178 112"/><g id="needle"><path d="M97 112 100 44 103 112z"/><circle cx="100" cy="112" r="8"/></g></svg><b id="dialText">Annoyed</b></div>
+<div id="pops" aria-hidden="true"></div>
+<p class="hint" id="hint" role="status"></p>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<section class="title-card" id="card" aria-live="polite" hidden><h2 id="cardTitle"></h2><p id="cardLine"></p></section>
+<button class="broom" id="broom" type="button" aria-pressed="false" hidden><img src="art/broom.webp" alt=""><span>Sweep up</span></button>
+<nav class="tray" id="tray" aria-label="What to smash with" hidden></nav>
+
+<section class="demo-box" id="demo" aria-live="polite" hidden><p id="demoText"></p><button class="big ghost" id="skip" type="button">Skip</button></section>
+<i id="ghost" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M8 13V5.8a1.5 1.5 0 0 1 3 0V11V4.3a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v6V9.2a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5c-3 0-4.5-1.3-5.8-3.4L4.3 14.5c-1-1.7.9-3.2 2.3-1.8L8 14.2"/></svg></i>
+<p class="says" id="says" role="status" hidden></p>
+<div class="up" id="up" role="status" hidden><b id="upLevel"></b><strong id="upName"></strong><span id="upNews"></span></div>
+<section class="panel" id="check" aria-labelledby="checkText" hidden>
+  <div><h2 id="checkText"></h2><p id="checkJoke"></p><button class="big" id="checkMore" type="button">Yes, give me more</button><button class="plain" id="checkDone" type="button">No, I’m done</button></div>
+</section>
+
+<section class="panel" id="scream" aria-labelledby="holdTitle" hidden>
+  <div id="holdBox">
+    <h2 id="holdTitle"></h2>
+    <button class="boom" id="boom" type="button"><b id="db">Hold</b><span id="unit"></span></button>
+    <div class="meter" id="meter" aria-hidden="true"><i></i></div>
+    <p id="left"></p>
+    <button class="plain" id="enough" type="button" hidden>That’s enough for today</button>
+  </div>
+  <div id="screamEnd" hidden>
+    <p class="score"><span id="score">0</span><small>decibels</small></p>
+    <h2 id="scoreLabel"></h2>
+    <p id="bestLine"></p>
+  </div>
+</section>
+
+<section class="breathe" id="breathe" aria-live="polite" hidden><div class="bubble" id="bubble"></div><p id="breatheText">Breathe</p></section>
+<section class="dock" id="clean" aria-labelledby="cleanTitle" aria-live="polite" hidden>
+  <h2 id="cleanTitle"></h2><div class="meter" id="cleanBar" aria-hidden="true" hidden><i></i></div><p id="cleanLine"></p>
+  <div class="row" id="cleanRow" hidden><button class="big" id="cleanYes" type="button">Fine, I’ll clean it</button><button class="big ghost" id="cleanNo" type="button">No</button></div>
+  <button class="plain" id="doIt" type="button" hidden>Do it for me</button>
+</section>
+
+<section class="result" id="result" aria-labelledby="resultTitle" hidden>
+  <img id="resultImg" alt="">
+  <div class="after">
+    <h2 id="resultTitle"></h2>
+    <p id="resultScore"></p>
+    <p class="target" id="target"></p>
+    <div class="acts">
+      <button class="big" id="again" type="button">Go again</button>
+      <button class="big ghost" id="share" type="button">Share</button>
+      <a class="big ghost" id="save" download="the-rage-room.jpg">Save picture</a>
+    </div>
+    <p id="holdTip" role="status" hidden>Press and hold the picture to save it.</p>
+    <div class="links"><button class="plain" id="other" type="button">New reason</button><button class="plain" id="suggestOpen" type="button">Suggest an object</button></div>
+    <p class="by">Made by <a href="https://www.instagram.com/ctrl.alt_sana/" rel="author">@ctrl.alt_sana</a></p>
+  </div>
+</section>
+<dialog class="suggest" id="suggest" aria-labelledby="suggestTitle">
+  <form id="idea">
+    <h2 id="suggestTitle">Suggest an object</h2>
+    <p id="ideaNote" role="status"></p>
+    <input id="ideaText" type="text" maxlength="60" autocomplete="off" placeholder="My office chair" aria-label="The object you want to break">
+    <div class="row"><button class="big" id="ideaSend" type="submit">Send</button><button class="big ghost" id="suggestClose" type="button">Close</button></div>
+  </form>
+</dialog>
+<noscript><p class="nojs">The Rage Room needs JavaScript to break things.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "the-rage-room",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A free website where you smash things without breaking anything you paid for.",
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}
